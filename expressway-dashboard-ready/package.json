@@ -1,0 +1,26 @@
+{
+  "name": "expressway-dashboard",
+  "version": "1.0.0",
+  "description": "Mumbai-Pune Expressway Accident Intelligence Dashboard",
+  "private": true,
+  "type": "module",
+  "homepage": "https://finkrishna.github.io/expressway-dashboard",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  },
+  "keywords": ["mumbai-pune", "expressway", "road-safety", "dashboard"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.0.1",
+    "gh-pages": "^6.3.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.8.0",
+    "vite": "^8.0.1"
+  }
+}
