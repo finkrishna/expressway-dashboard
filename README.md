@@ -39,8 +39,16 @@ A data-driven exploration of accident patterns on the Mumbai-Pune Expressway, bu
 ```bash
 npm install
 npm run dev        # Local development at http://localhost:5173
-npm run build      # Production build
-npm run deploy     # Deploy to GitHub Pages
+npm run build      # Production build (output in dist/)
+```
+
+Deployment is automatic: every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`).
+
+```text
+src/App.jsx        # the whole dashboard (data model, charts, UI)
+src/main.jsx       # React entry point
+index.html         # page shell and metadata
+vite.config.js     # base path /expressway-dashboard/
 ```
 
 ## Tech Stack
