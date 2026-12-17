@@ -151,22 +151,28 @@ function generateAccidents(count = 850, years = [2021, 2022, 2023, 2024, 2025]) 
 
 // ─── REAL NOTABLE INCIDENTS ────────────────────────────────────────────
 const NOTABLE_INCIDENTS = [
-  { date: "2026-02-04", km: 41, desc: "Propylene tanker overturned near Adoshi Tunnel, 32-hr shutdown, 50km jam", severity: "Fatal" },
-  { date: "2025-07-26", km: 41, desc: "Container brake failure, 18-20 vehicle pile-up, 1 dead, 18 injured", severity: "Fatal" },
-  { date: "2023-08-15", km: 22, desc: "5-vehicle collision near Khalapur Toll, 3 family members killed", severity: "Fatal" },
-  { date: "2023-04-23", km: 38, desc: "Private bus fell into gorge at Borghat, 13 dead, 25+ injured", severity: "Fatal" },
-  { date: "2021-03-25", km: 55, desc: "Tanker-car collision near Lonavala, gas leak, 2 deaths", severity: "Fatal" },
-  { date: "2020-06-16", km: 43, desc: "Chemical tanker overturned near Amrutanjan Bridge, 4 burnt alive", severity: "Fatal" },
-  { date: "2012-05-28", km: 22, desc: "Speeding tempo hit stationary bus near Khalapur, 27 dead, 26 injured", severity: "Fatal" },
-  { date: "2010-06-10", km: 65, desc: "30-vehicle pileup near Kamshet, bus skidded inside tunnel, 10 injured", severity: "Serious" },
+  { date: "2026-02-03", km: 41, desc: "Propylene gas tanker overturned near Adoshi tunnel; gas leak; Mumbai-bound carriageway shut ~33 hours. No deaths reported", severity: "Non-fatal", src: "https://www.deccanherald.com/india/maharashtra/mumbai-pune-expressway-traffic-resumes-after-33-hours-overturned-gas-tanker-removed-3887097" },
+  { date: "2025-07-26", km: 41, desc: "Container truck with failed brakes rammed ~20 vehicles near Adoshi tunnel; 1 dead, 18 injured", severity: "Fatal", src: "https://www.deccanchronicle.com/nation/one-dead-18-injured-as-truck-rams-20-vehicles-on-mumbai-pune-expressway-1893849" },
+  { date: "2023-06-13", km: 46, desc: "Methanol tanker overturned and caught fire on a bridge near Lonavala–Khandala; 4 dead, 3 injured", severity: "Fatal", src: "https://www.tribuneindia.com/news/nation/4-dead-3-injured-as-chemical-tanker-catches-fire-on-mumbai-pune-expressway-516779" },
+  { date: "2023-04-15", km: 38, desc: "Bus carrying a music troupe fell into a gorge at Bor Ghat on the OLD Mumbai–Pune highway (parallel road); 13 dead, ~29 injured", severity: "Fatal", src: "https://www.deccanherald.com/india/13-dead-28-injured-after-bus-falls-into-gorge-on-old-mumbai-pune-highway-1209877.html" },
+  { date: "2021-02-16", km: 22, desc: "Multi-vehicle collision near Khalapur toll plaza; 5 dead, 4 of them from one family", severity: "Fatal", src: "https://www.deccanherald.com/india/five-killed-in-accident-in-mumbai-pune-expressway-951771.html" },
+  { date: "2012-05-29", km: 22, desc: "Vehicle crashed into a stationary minibus of wedding guests near Khalapur; 27 dead", severity: "Fatal", src: "https://www.business-standard.com/article/pti-stories/27-killed-in-road-accident-on-mumbai-pune-expressway-112052900226_1.html" },
 ];
 
 // ─── COLORS & CONSTANTS ─────────────────────────────────────────────────
-const SEVERITY_COLORS = { "Fatal": "#dc2626", "Serious": "#f59e0b", "Minor": "#3b82f6", "No Injury": "#6b7280" };
+const SEVERITY_COLORS = { "Non-fatal": "#94a3b8", "Fatal": "#dc2626", "Serious": "#f59e0b", "Minor": "#3b82f6", "No Injury": "#6b7280" };
 const RISK_COLORS = { "critical": "#dc2626", "high": "#f59e0b", "medium": "#3b82f6" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const HOUR_LABELS = ["12a", "1a", "2a", "3a", "4a", "5a", "6a", "7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p", "7p", "8p", "9p", "10p", "11p"];
+
+// Landmark label: whole words only, up to 12 characters
+function shortName(name) {
+  const words = name.split("(")[0].split("/")[0].trim().split(/\s+/);
+  let out = words[0];
+  for (const w of words.slice(1)) { if ((out + " " + w).length > 12) break; out += " " + w; }
+  return out;
+}
 
 // ─── COMPONENTS ─────────────────────────────────────────────────────────
 
@@ -177,9 +183,9 @@ function StatCard({ label, value, sub, color = "#e2e8f0", icon }) {
       borderRadius: 12, padding: "16px 18px", borderLeft: `3px solid ${color}`,
       minWidth: 140, flex: 1,
     }}>
-      <div style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: 4, fontFamily: "'JetBrains Mono', monospace" }}>{icon} {label}</div>
+      <div style={{ fontSize: 12, color: "#94a3b8", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: 4, fontFamily: "'JetBrains Mono', monospace" }}>{icon} {label}</div>
       <div style={{ fontSize: 26, fontWeight: 700, color, fontFamily: "'Space Grotesk', sans-serif" }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }
@@ -276,10 +282,10 @@ function ExpresswayMap({ accidents, filters, onKmSelect, selectedKm }) {
             <circle r={p.type === "tunnel" ? 5 : p.type === "toll" ? 5 : 4}
               fill={p.type === "tunnel" ? "#f59e0b" : p.type === "toll" ? "#10b981" : "#64748b"}
               stroke="#0f172a" strokeWidth={1.5} />
-            <text y={16} textAnchor="middle" fontSize={7} fill="#94a3b8"
-              transform={i % 2 === 0 ? "" : "translate(0,8)"}
+            <text y={16} textAnchor="middle" fontSize={8} fill="#94a3b8"
+              transform={i % 2 === 0 ? "" : "translate(0,10)"}
               style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-              {p.name.split("(")[0].split("/")[0].trim().substring(0, 12)}
+              {shortName(p.name)}
             </text>
           </g>
         ))}
@@ -296,7 +302,7 @@ function ExpresswayMap({ accidents, filters, onKmSelect, selectedKm }) {
           const y = 20 + (1 - p.elevation / 650) * 50;
           return `${i === 0 ? "M" : "L"}${x},${y}`;
         }).join(" ")} fill="none" stroke="#334155" strokeWidth={1} strokeDasharray="3,3" />
-        <text x={W - PAD + 5} y={25} fontSize={7} fill="#475569" style={{ fontFamily: "'JetBrains Mono', monospace" }}>↑ Elevation</text>
+        <text x={W - PAD} y={25} textAnchor="end" fontSize={8} fill="#94a3b8" style={{ fontFamily: "'JetBrains Mono', monospace" }}>↑ Elevation</text>
       </svg>
 
       {/* Tooltip */}
@@ -305,11 +311,11 @@ function ExpresswayMap({ accidents, filters, onKmSelect, selectedKm }) {
           position: "absolute", left: Math.min(tooltip.x, 700), top: 0,
           background: "#1e293b", border: "1px solid #334155", borderRadius: 8,
           padding: "8px 12px", pointerEvents: "none", zIndex: 10,
-          fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+          fontFamily: "'JetBrains Mono', monospace", fontSize: 12,
         }}>
           <div style={{ color: "#e2e8f0" }}>KM {tooltip.km}–{tooltip.km + 1}</div>
           <div style={{ color: "#94a3b8" }}>{tooltip.count} accidents · {tooltip.fatal} fatal</div>
-          {hoverZone && <div style={{ color: RISK_COLORS[hoverZone.risk], marginTop: 4, fontSize: 10 }}>⚠ {hoverZone.name}</div>}
+          {hoverZone && <div style={{ color: RISK_COLORS[hoverZone.risk], marginTop: 4, fontSize: 12 }}>⚠ {hoverZone.name}</div>}
         </div>
       )}
     </div>
@@ -330,10 +336,10 @@ function HeatmapGrid({ data, xLabels, yLabels, xKey, yKey, title }) {
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8, fontFamily: "'JetBrains Mono', monospace" }}>{title}</div>
+      <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8, fontFamily: "'JetBrains Mono', monospace" }}>{title}</div>
       <div style={{ display: "flex", gap: 0 }}>
         <div style={{ display: "flex", flexDirection: "column", marginRight: 4, justifyContent: "space-between" }}>
-          {yLabels.map((l, i) => <div key={i} style={{ fontSize: 9, color: "#64748b", height: 16, display: "flex", alignItems: "center", fontFamily: "'JetBrains Mono', monospace" }}>{l}</div>)}
+          {yLabels.map((l, i) => <div key={i} style={{ fontSize: 11, color: "#94a3b8", height: 16, display: "flex", alignItems: "center", fontFamily: "'JetBrains Mono', monospace" }}>{l}</div>)}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {yLabels.map((yl, yi) => (
@@ -354,7 +360,7 @@ function HeatmapGrid({ data, xLabels, yLabels, xKey, yKey, title }) {
         </div>
       </div>
       <div style={{ display: "flex", gap: 1, marginLeft: 24, marginTop: 4 }}>
-        {xLabels.map((l, i) => <div key={i} style={{ width: 16, textAlign: "center", fontSize: 8, color: "#64748b", fontFamily: "'JetBrains Mono', monospace" }}>{l}</div>)}
+        {xLabels.map((l, i) => <div key={i} style={{ width: 16, textAlign: "center", fontSize: 10, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>{l}</div>)}
       </div>
     </div>
   );
@@ -386,8 +392,8 @@ function AccidentTable({ accidents, maxRows = 20 }) {
     else { setSortBy(key); setSortDir(-1); }
   };
 
-  const thStyle = { padding: "8px 10px", textAlign: "left", fontSize: 10, color: "#94a3b8", cursor: "pointer", borderBottom: "1px solid #1e293b", letterSpacing: "0.05em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", whiteSpace: "nowrap" };
-  const tdStyle = { padding: "6px 10px", fontSize: 11, color: "#cbd5e1", borderBottom: "1px solid #0f172a", fontFamily: "'JetBrains Mono', monospace" };
+  const thStyle = { padding: "8px 10px", textAlign: "left", fontSize: 12, color: "#94a3b8", cursor: "pointer", borderBottom: "1px solid #1e293b", letterSpacing: "0.05em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", whiteSpace: "nowrap" };
+  const tdStyle = { padding: "6px 10px", fontSize: 12, color: "#cbd5e1", borderBottom: "1px solid #0f172a", fontFamily: "'JetBrains Mono', monospace" };
 
   return (
     <div>
@@ -417,20 +423,20 @@ function AccidentTable({ accidents, maxRows = 20 }) {
                 <td style={tdStyle}>{a.cause}</td>
                 <td style={{ ...tdStyle, color: a.fatalities > 0 ? "#dc2626" : "#64748b" }}>{a.fatalities || "–"}</td>
                 <td style={{ ...tdStyle, color: a.injured > 0 ? "#f59e0b" : "#64748b" }}>{a.injured || "–"}</td>
-                <td style={{ ...tdStyle, fontSize: 9, color: "#64748b" }}>{a.direction === "Mumbai→Pune" ? "M→P" : "P→M"}</td>
+                <td style={{ ...tdStyle, fontSize: 11, color: "#94a3b8" }}>{a.direction === "Mumbai→Pune" ? "M→P" : "P→M"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>
-        <span style={{ color: "#64748b" }}>{sorted.length} records</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
+        <span style={{ color: "#94a3b8" }}>{sorted.length} simulated records</span>
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0}
-            style={{ background: "none", border: "1px solid #334155", color: page === 0 ? "#334155" : "#94a3b8", borderRadius: 4, padding: "4px 10px", cursor: page === 0 ? "default" : "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>← Prev</button>
-          <span style={{ color: "#64748b", padding: "4px 0" }}>{page + 1}/{totalPages}</span>
+            style={{ background: "none", border: "1px solid #334155", color: page === 0 ? "#334155" : "#94a3b8", borderRadius: 4, padding: "4px 10px", cursor: page === 0 ? "default" : "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>← Prev</button>
+          <span style={{ color: "#94a3b8", padding: "4px 0" }}>{page + 1}/{totalPages}</span>
           <button onClick={() => setPage(Math.min(totalPages - 1, page + 1))} disabled={page >= totalPages - 1}
-            style={{ background: "none", border: "1px solid #334155", color: page >= totalPages - 1 ? "#334155" : "#94a3b8", borderRadius: 4, padding: "4px 10px", cursor: page >= totalPages - 1 ? "default" : "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>Next →</button>
+            style={{ background: "none", border: "1px solid #334155", color: page >= totalPages - 1 ? "#334155" : "#94a3b8", borderRadius: 4, padding: "4px 10px", cursor: page >= totalPages - 1 ? "default" : "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>Next →</button>
         </div>
       </div>
     </div>
@@ -502,7 +508,7 @@ export default function App() {
 
   const selectStyle = {
     background: "#0f172a", border: "1px solid #334155", color: "#e2e8f0", borderRadius: 6,
-    padding: "6px 10px", fontSize: 12, fontFamily: "'JetBrains Mono', monospace", outline: "none",
+    padding: "6px 10px", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none",
     cursor: "pointer", minWidth: 100,
   };
 
@@ -510,7 +516,7 @@ export default function App() {
     background: active ? "rgba(59,130,246,0.15)" : "transparent",
     border: active ? "1px solid #3b82f6" : "1px solid #1e293b",
     color: active ? "#60a5fa" : "#64748b",
-    borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 12,
+    borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13,
     fontFamily: "'JetBrains Mono', monospace", transition: "all 0.2s",
     letterSpacing: "0.02em",
   });
@@ -521,7 +527,6 @@ export default function App() {
       fontFamily: "'Space Grotesk', 'Segoe UI', sans-serif",
       padding: "0 0 40px 0",
     }}>
-      <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
       {/* Header */}
       <div style={{
@@ -530,18 +535,21 @@ export default function App() {
       }}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
           <div>
-            <div style={{ fontSize: 10, color: "#f59e0b", letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 6 }}>Mumbai — Pune Expressway</div>
+            <div style={{ fontSize: 12, color: "#f59e0b", letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 6 }}>Mumbai — Pune Expressway</div>
             <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, background: "linear-gradient(135deg, #e2e8f0, #94a3b8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
               Accident Intelligence Dashboard
             </h1>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontFamily: "'JetBrains Mono', monospace" }}>
+            <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 4, fontFamily: "'JetBrains Mono', monospace" }}>
               94.5 km · Kalamboli → Kiwale · Yashwantrao Chavan Expressway · {filtered.length} incidents in view
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-            <div style={{ fontSize: 10, color: "#475569", fontFamily: "'JetBrains Mono', monospace" }}>DATA: Hybrid — Real geography + statistically modeled incidents</div>
-            <div style={{ fontSize: 10, color: "#475569", fontFamily: "'JetBrains Mono', monospace" }}>Sources: Highway Police, MSRDC, NCRB, news reports</div>
+            <div style={{ fontSize: 13, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>Real geography · modelled incidents</div>
+            <div style={{ fontSize: 13, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>Calibrated to: Highway Police, MSRDC, NCRB, news reports</div>
           </div>
+        </div>
+        <div role="note" style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.45)", color: "#fcd34d", fontSize: 13, lineHeight: 1.5 }}>
+          <strong>Illustrative data.</strong> The {allAccidents.length} incident records, charts and counts are <strong>simulated</strong> to follow patterns in published statistics (ghat concentration, night and monsoon peaks); their totals are not official figures. They are not real crash records. Only the "Notable Real Incidents" list describes actual events.
         </div>
       </div>
 
@@ -564,7 +572,7 @@ export default function App() {
           display: "flex", gap: 10, marginBottom: 20, flexWrap: "wrap", alignItems: "center",
           background: "#0f172a", borderRadius: 10, padding: "12px 16px", border: "1px solid #1e293b",
         }}>
-          <span style={{ fontSize: 10, color: "#64748b", fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.1em" }}>Filters</span>
+          <span style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.1em" }}>Filters</span>
           <select value={filters.year} onChange={e => setFilters({ ...filters, year: e.target.value })} style={selectStyle}>
             <option value="All">All Years</option>
             {[2021, 2022, 2023, 2024, 2025].map(y => <option key={y} value={y}>{y}</option>)}
@@ -592,7 +600,7 @@ export default function App() {
             </button>
           )}
           <button onClick={() => { setFilters({ severity: "All", vehicle: "All", cause: "All", year: "All", direction: "All" }); setSelectedKm(null); }}
-            style={{ ...selectStyle, background: "none", border: "1px solid #334155", color: "#64748b" }}>Reset</button>
+            style={{ ...selectStyle, background: "none", border: "1px solid #334155", color: "#94a3b8" }}>Reset</button>
         </div>
 
         {/* Stat Cards */}
@@ -613,19 +621,19 @@ export default function App() {
             }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>Expressway Corridor — Accident Density Heatmap</div>
-                <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'JetBrains Mono', monospace" }}>Click on map to select 5km zone · Bars = accident count per KM</div>
+                <div style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>Click on map to select 5km zone · Bars = accident count per KM</div>
               </div>
               <ExpresswayMap accidents={allAccidents} filters={filters} onKmSelect={setSelectedKm} selectedKm={selectedKm} />
               {/* Legend */}
-              <div style={{ display: "flex", gap: 20, marginTop: 12, fontSize: 10, fontFamily: "'JetBrains Mono', monospace" }}>
-                <span style={{ color: "#64748b" }}>◉ Interchange</span>
+              <div style={{ display: "flex", gap: 20, marginTop: 12, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}>
+                <span style={{ color: "#94a3b8" }}>◉ Interchange</span>
                 <span style={{ color: "#f59e0b" }}>◉ Tunnel</span>
                 <span style={{ color: "#10b981" }}>◉ Toll Plaza</span>
                 <span style={{ color: "#dc2626" }}>█ With fatality</span>
                 <span style={{ color: "#3b82f6" }}>█ No fatality</span>
                 <span style={{ color: "#dc2626", opacity: 0.5 }}>░ Critical Zone</span>
                 <span style={{ color: "#f59e0b", opacity: 0.5 }}>░ High Risk</span>
-                <span style={{ color: "#334155" }}>--- Elevation</span>
+                <span style={{ color: "#94a3b8" }}>--- Elevation</span>
               </div>
             </div>
           </div>
@@ -639,27 +647,27 @@ export default function App() {
                 <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>Monthly Distribution</div>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={monthlyData}>
-                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#64748b" }} axisLine={{ stroke: "#1e293b" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} axisLine={{ stroke: "#1e293b" }} />
-                    <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }} />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={{ stroke: "#1e293b" }} />
+                    <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={{ stroke: "#1e293b" }} />
+                    <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }} />
                     <Bar dataKey="Total" fill="#3b82f6" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="Fatal" fill="#dc2626" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
-                <div style={{ fontSize: 10, color: "#64748b", marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Jun–Sep monsoon spike · Nov–Feb fog/winter peak</div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Jun–Sep monsoon spike · Nov–Feb fog/winter peak</div>
               </div>
               <div style={{ background: "#0f172a", borderRadius: 12, padding: 20, border: "1px solid #1e293b" }}>
                 <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>Hourly Distribution</div>
                 <ResponsiveContainer width="100%" height={200}>
                   <AreaChart data={hourlyData}>
-                    <XAxis dataKey="hour" tick={{ fontSize: 9, fill: "#64748b" }} axisLine={{ stroke: "#1e293b" }} interval={2} />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} axisLine={{ stroke: "#1e293b" }} />
-                    <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }} />
+                    <XAxis dataKey="hour" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={{ stroke: "#1e293b" }} interval={2} />
+                    <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={{ stroke: "#1e293b" }} />
+                    <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }} />
                     <Area dataKey="accidents" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} />
                     <Area dataKey="fatal" stroke="#dc2626" fill="#dc2626" fillOpacity={0.3} />
                   </AreaChart>
                 </ResponsiveContainer>
-                <div style={{ fontSize: 10, color: "#64748b", marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Midnight–6am: highest fatality rate despite lower volume</div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Midnight–6am: highest fatality rate despite lower volume</div>
               </div>
             </div>
 
@@ -673,15 +681,15 @@ export default function App() {
                       <Pie data={vehicleData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={40}>
                         {vehicleData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                       </Pie>
-                      <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }} />
+                      <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }} />
                     </PieChart>
                   </ResponsiveContainer>
-                  <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace" }}>
+                  <div style={{ fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}>
                     {vehicleData.slice(0, 6).map((v, i) => (
                       <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                         <div style={{ width: 8, height: 8, borderRadius: 2, background: PIE_COLORS[i % PIE_COLORS.length] }} />
                         <span style={{ color: "#94a3b8" }}>{v.name}</span>
-                        <span style={{ color: "#64748b" }}>({v.value})</span>
+                        <span style={{ color: "#94a3b8" }}>({v.value})</span>
                       </div>
                     ))}
                   </div>
@@ -692,7 +700,7 @@ export default function App() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {causeData.slice(0, 8).map((c, i) => (
                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 10, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", width: 120, flexShrink: 0 }}>{c.name}</span>
+                      <span style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", width: 120, flexShrink: 0 }}>{c.name}</span>
                       <div style={{ flex: 1, height: 14, background: "#1e293b", borderRadius: 3, overflow: "hidden" }}>
                         <div style={{
                           width: `${(c.value / (causeData[0]?.value || 1)) * 100}%`, height: "100%",
@@ -700,7 +708,7 @@ export default function App() {
                           borderRadius: 3, transition: "width 0.5s",
                         }} />
                       </div>
-                      <span style={{ fontSize: 10, color: "#64748b", fontFamily: "'JetBrains Mono', monospace", width: 30, textAlign: "right" }}>{c.value}</span>
+                      <span style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", width: 30, textAlign: "right" }}>{c.value}</span>
                     </div>
                   ))}
                 </div>
@@ -713,10 +721,10 @@ export default function App() {
               <ResponsiveContainer width="100%" height={180}>
                 <LineChart data={yearlyTrend}>
                   <CartesianGrid stroke="#1e293b" />
-                  <XAxis dataKey="year" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                  <YAxis tick={{ fontSize: 10, fill: "#64748b" }} />
-                  <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }} />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                  <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                  <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line type="monotone" dataKey="accidents" stroke="#3b82f6" strokeWidth={2} dot={{ fill: "#3b82f6", r: 4 }} />
                   <Line type="monotone" dataKey="fatalities" stroke="#dc2626" strokeWidth={2} dot={{ fill: "#dc2626", r: 4 }} />
                 </LineChart>
@@ -756,14 +764,14 @@ export default function App() {
                     <div>
                       <ResponsiveContainer width="100%" height={160}>
                         <BarChart data={data} layout="vertical">
-                          <XAxis type="number" tick={{ fontSize: 10, fill: "#64748b" }} />
-                          <YAxis type="category" dataKey="segment" tick={{ fontSize: 11, fill: "#94a3b8" }} width={100} />
-                          <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11 }} />
+                          <XAxis type="number" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                          <YAxis type="category" dataKey="segment" tick={{ fontSize: 12, fill: "#94a3b8" }} width={100} />
+                          <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }} />
                           <Bar dataKey="accidents" fill="#3b82f6" radius={[0, 4, 4, 0]} name="Total" />
                           <Bar dataKey="fatal" fill="#dc2626" radius={[0, 4, 4, 0]} name="Fatal" />
                         </BarChart>
                       </ResponsiveContainer>
-                      <div style={{ fontSize: 11, color: "#f59e0b", fontFamily: "'JetBrains Mono', monospace", marginTop: 8 }}>
+                      <div style={{ fontSize: 12, color: "#f59e0b", fontFamily: "'JetBrains Mono', monospace", marginTop: 8 }}>
                         Ghat: {data[0].perKm} accidents/km · Rest: {data[1].perKm} accidents/km
                         <br /><span style={{ color: "#dc2626" }}>Ghat fatality rate: {ghat.length > 0 ? (ghatFatal / ghat.length * 100).toFixed(1) : 0}% vs {rest.length > 0 ? (restFatal / rest.length * 100).toFixed(1) : 0}%</span>
                       </div>
@@ -785,14 +793,14 @@ export default function App() {
                     <div>
                       <ResponsiveContainer width="100%" height={160}>
                         <BarChart data={data}>
-                          <XAxis dataKey="dir" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                          <YAxis tick={{ fontSize: 10, fill: "#64748b" }} />
-                          <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11 }} />
+                          <XAxis dataKey="dir" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                          <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                          <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }} />
                           <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Total" />
                           <Bar dataKey="fatal" fill="#dc2626" radius={[4, 4, 0, 0]} name="Fatal" />
                         </BarChart>
                       </ResponsiveContainer>
-                      <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'JetBrains Mono', monospace", marginTop: 8 }}>
+                      <div style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", marginTop: 8 }}>
                         Pune→Mumbai descends the ghat — higher brake failure risk
                       </div>
                     </div>
@@ -815,10 +823,10 @@ export default function App() {
                 return (
                   <ResponsiveContainer width="100%" height={180}>
                     <BarChart data={data}>
-                      <XAxis dataKey="severity" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                      <YAxis tick={{ fontSize: 10, fill: "#64748b" }} />
-                      <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 11 }} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <XAxis dataKey="severity" tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                      <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} />
+                      <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid #334155", borderRadius: 8, fontSize: 12 }} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Bar dataKey="Night" fill="#6366f1" radius={[3, 3, 0, 0]} />
                       <Bar dataKey="Day" fill="#f59e0b" radius={[3, 3, 0, 0]} />
                     </BarChart>
@@ -831,7 +839,7 @@ export default function App() {
 
         {view === "data" && (
           <div style={{ background: "#0f172a", borderRadius: 12, padding: 20, border: "1px solid #1e293b" }}>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Incident Log — Individual Accident Records</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Incident Log — Simulated Records (not real crashes)</div>
             <AccidentTable accidents={filtered} maxRows={25} />
           </div>
         )}
@@ -854,12 +862,12 @@ export default function App() {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 600, color: RISK_COLORS[z.risk] }}>{z.name}</div>
-                          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2, fontFamily: "'JetBrains Mono', monospace" }}>KM {z.kmStart}–{z.kmEnd} · {z.kmEnd - z.kmStart} km stretch</div>
-                          <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{z.reason}</div>
+                          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2, fontFamily: "'JetBrains Mono', monospace" }}>KM {z.kmStart}–{z.kmEnd} · {z.kmEnd - z.kmStart} km stretch</div>
+                          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{z.reason}</div>
                         </div>
                         <div style={{ textAlign: "right" }}>
                           <div style={{ fontSize: 20, fontWeight: 700, color: RISK_COLORS[z.risk] }}>{zoneAccidents.length}</div>
-                          <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'JetBrains Mono', monospace" }}>accidents · {zoneFatal} fatal</div>
+                          <div style={{ fontSize: 12, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>accidents · {zoneFatal} fatal</div>
                         </div>
                       </div>
                     </div>
@@ -871,6 +879,7 @@ export default function App() {
             {/* Notable incidents */}
             <div style={{ background: "#0f172a", borderRadius: 12, padding: 20, border: "1px solid #1e293b", marginBottom: 24 }}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Notable Real Incidents (from news reports)</div>
+              <div style={{ fontSize: 13, color: "#94a3b8", marginTop: -8, marginBottom: 14 }}>Checked against news reports, Dec 2026. Dates as reported; KM positions approximate. These are real events; the incident records elsewhere on this page are not.</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {NOTABLE_INCIDENTS.map((inc, i) => (
                   <div key={i} style={{
@@ -878,9 +887,10 @@ export default function App() {
                     padding: "12px 16px", background: "#0a0e1a", borderRadius: 8,
                     borderLeft: `3px solid ${SEVERITY_COLORS[inc.severity]}`,
                   }}>
-                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>{inc.date}</div>
-                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#94a3b8", whiteSpace: "nowrap" }}>KM {inc.km}</div>
-                    <div style={{ fontSize: 12, color: "#cbd5e1" }}>{inc.desc}</div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#94a3b8", whiteSpace: "nowrap" }}>{inc.date}</div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#94a3b8", whiteSpace: "nowrap" }}>KM {inc.km}</div>
+                    <div style={{ fontSize: 13, color: "#cbd5e1", flex: 1 }}>{inc.desc}</div>
+                    <a href={inc.src} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "#60a5fa", whiteSpace: "nowrap" }}>source ↗</a>
                   </div>
                 ))}
               </div>
@@ -889,21 +899,21 @@ export default function App() {
             {/* Safety recommendations */}
             <div style={{ background: "linear-gradient(135deg, #0f172a, #1a0a0a)", borderRadius: 12, padding: 24, border: "1px solid #334155" }}>
               <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, color: "#f59e0b" }}>Actionable Safety Intelligence</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: 12, lineHeight: 1.7, color: "#94a3b8" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: 13, lineHeight: 1.7, color: "#94a3b8" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "#e2e8f0", marginBottom: 8 }}>For Commuters</div>
-                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
                     • Avoid the ghat section (KM 35–50) between midnight and 6 AM<br />
                     • During monsoon (Jun–Sep), expect 40%+ more incidents<br />
                     • Maintain 3-second gap after Khalapur toll — drivers accelerate aggressively here<br />
                     • The Adoshi tunnel approach (KM 41) is the single deadliest point<br />
-                    • Missing Link (opening ~May 2026) will bypass the worst section<br />
+                    • The Missing Link (opened May 2026) bypasses much of the ghat section<br />
                     • Fridays and weekends see heavier traffic and more incidents
                   </div>
                 </div>
                 <div>
                   <div style={{ fontWeight: 600, color: "#e2e8f0", marginBottom: 8 }}>Systemic Issues</div>
-                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
                     • 20km no-exit zone between Khalapur and Kusgaon has no service roads<br />
                     • NH48 merge squeezes 10-lane traffic into 6 lanes at Khandala<br />
                     • Hazmat tankers use same lanes as passenger vehicles on steep gradients<br />

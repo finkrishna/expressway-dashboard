@@ -14,8 +14,8 @@ A data-driven exploration of accident patterns on the Mumbai-Pune Expressway, bu
 - **Temporal Analytics** — Hour × Day-of-week heatmaps, monthly seasonality (monsoon/fog spikes), night vs day severity
 - **Hotspot Intelligence** — Borghat ghat section (KM 35-50) analysis, Adoshi Tunnel danger zone, NH48 merge bottleneck
 - **Multi-dimensional Filtering** — By year, severity, vehicle type, cause, and direction
-- **850+ Individual Records** — Sortable, paginated incident log with synthetic but statistically realistic data
-- **Notable Real Incidents** — Timeline of major accidents from news reports (2010-2026)
+- **850 Simulated Records** — Sortable, paginated log of modelled incidents (clearly labelled in the app as not real crashes)
+- **Notable Real Incidents** — Six major accidents (2012–2026), each checked against and linked to a news report
 
 ### Data Approach
 
